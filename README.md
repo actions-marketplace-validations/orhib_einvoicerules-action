@@ -8,6 +8,7 @@ Supported formats:
 - **Peppol BIS Billing 3.0**
 - any **EN 16931** invoice
 - **French BR-FR rules** (XP Z12-012), applied to sales within France and to invoices that declare a French format
+- **Croatian HR-BR rules** (Porezna uprava), applied to UBL invoices that declare the Croatian format
 
 The checks use the official rule sets: EN 16931 1.3.17, XRechnung Schematron 2.6.0, Peppol BIS 3.0 and FNFE-MPE BR-FR.
 
