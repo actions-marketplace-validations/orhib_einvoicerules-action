@@ -1,0 +1,35 @@
+name: eInvoiceRules e-invoice validator
+description: Validate XRechnung, ZUGFeRD/Factur-X, Peppol BIS and EN 16931 e-invoices, with every error explained.
+author: Orhib d.o.o.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  files:
+    description: Files or glob patterns to check (XML or PDF), separated by spaces, commas or new lines.
+    required: true
+  api-key:
+    description: eInvoiceRules API key (store it as a secret). Without one, a low hourly limit applies.
+    required: false
+    default: ""
+  fail-on-warnings:
+    description: Fail the step on warnings as well as errors.
+    required: false
+    default: "false"
+  api-url:
+    description: API base URL.
+    required: false
+    default: https://einvoicerules.com
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        EINVOICERULES_API_KEY: ${{ inputs.api-key }}
+        EINVOICERULES_API_URL: ${{ inputs.api-url }}
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_FAIL_ON_WARNINGS: ${{ inputs.fail-on-warnings }}
+      run: |
+        flags=(--format github)
+        [ "$INPUT_FAIL_ON_WARNINGS" = "true" ] && flags+=(--fail-on-warnings)
+        python3 "$GITHUB_ACTION_PATH/einvoicerules.py" "${flags[@]}" "$INPUT_FILES"
