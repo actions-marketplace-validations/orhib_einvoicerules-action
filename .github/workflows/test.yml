@@ -8,7 +8,7 @@ jobs:
       - uses: ./
         with:
           files: examples/xrechnung-valid.xml
-          api-key: ${{ secrets.EINVOICERULES_API_KEY }}
+          api-key: ${{ secrets.INVOLAYER_API_KEY }}
   broken-fails:
     runs-on: ubuntu-latest
     steps:
@@ -18,6 +18,6 @@ jobs:
         continue-on-error: true
         with:
           files: examples/xrechnung-broken.xml
-          api-key: ${{ secrets.EINVOICERULES_API_KEY }}
+          api-key: ${{ secrets.INVOLAYER_API_KEY }}
       - name: Expect failure
         run: test "${{ steps.check.outcome }}" = "failure"

@@ -1,4 +1,4 @@
-# eInvoiceRules e-invoice validator
+# InvoLayer e-invoice validator
 
 Validate e-invoices in your CI pipeline or from the command line. Every error comes back with its official rule ID, a plain-English explanation and the fix.
 
@@ -17,12 +17,12 @@ The checks use the official rule sets: EN 16931 1.3.17, XRechnung Schematron 2.6
 ## GitHub Action
 
 ```yaml
-- uses: orhib/einvoicerules-action@v1
+- uses: orhib/involayer-action@v1
   with:
     files: |
       test/invoices/**/*.xml
       test/invoices/**/*.pdf
-    api-key: ${{ secrets.EINVOICERULES_API_KEY }}
+    api-key: ${{ secrets.INVOLAYER_API_KEY }}
 ```
 
 Every problem shows up as an annotation on the file, with the rule ID, the explanation and a link to the rule page, and the job summary gets a table of results. The step fails when any invoice has errors.
@@ -32,7 +32,7 @@ Every problem shows up as an annotation on the file, with the rule ID, the expla
 | `files` | (required) | Files or glob patterns, separated by spaces, commas or new lines |
 | `api-key` | (none) | API key, stored as a secret. Without one, a low hourly limit applies |
 | `fail-on-warnings` | `false` | Fail on warnings too |
-| `api-url` | `https://einvoicerules.com` | API base URL |
+| `api-url` | `https://api.involayer.com` | API base URL |
 
 A typical use is to generate sample invoices with your invoicing code in CI, then validate them in the next step, so a code change can't silently break your e-invoices.
 
@@ -41,9 +41,9 @@ A typical use is to generate sample invoices with your invoicing code in CI, the
 The tool is a single Python 3 file with no dependencies.
 
 ```sh
-curl -O https://raw.githubusercontent.com/orhib/einvoicerules-action/v1/einvoicerules.py
-python3 einvoicerules.py invoice.xml invoices/*.pdf
-EINVOICERULES_API_KEY=eir_... python3 einvoicerules.py --format json invoice.xml
+curl -O https://raw.githubusercontent.com/orhib/involayer-action/v1/involayer.py
+python3 involayer.py invoice.xml invoices/*.pdf
+INVOLAYER_API_KEY=eir_... python3 involayer.py --format json invoice.xml
 ```
 
 The exit code is 0 when every file is valid, 1 when any file has errors, and 2 when no files matched.
@@ -52,12 +52,12 @@ The exit code is 0 when every file is valid, 1 when any file has errors, and 2 w
 examples/xrechnung-broken.xml: INVALID (3 errors, 1 warnings) [EN 16931 (European standard), XRechnung 3.0 (Germany)]
   error   BR-DE-15: Buyer reference (Leitweg-ID) is missing
           fix: Add a non-empty cbc:BuyerReference (UBL) or ram:ApplicableHeaderTradeAgreement/ram:BuyerReference (CII), usually containing the Leitweg-ID the buyer gave you.
-          https://einvoicerules.com/rules/BR-DE-15
+          https://involayer.com/rules/BR-DE-15
 ```
 
 ## API key
 
-Get a free key (100 documents a month) at https://einvoicerules.com/account. Paid plans are on the [pricing page](https://einvoicerules.com/pricing). Invoices are processed in memory and never stored.
+Get a free key (1,000 checks a month) at https://involayer.com/account. Paid plans are on the [pricing page](https://involayer.com/pricing). Invoices are processed in memory and never stored.
 
 ## Licence
 

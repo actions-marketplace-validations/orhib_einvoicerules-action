@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Validate e-invoices (XRechnung, ZUGFeRD/Factur-X, Peppol BIS, EN 16931, French BR-FR)
-with the einvoicerules.com API. Standard library only.
+with the InvoLayer API (involayer.com). Standard library only.
 
-    python einvoicerules.py invoice.xml invoices/*.pdf
-    EINVOICERULES_API_KEY=eir_... python einvoicerules.py --format json invoice.xml
+    python involayer.py invoice.xml invoices/*.pdf
+    INVOLAYER_API_KEY=eir_... python involayer.py --format json invoice.xml
 """
 from __future__ import annotations
 
@@ -16,8 +16,9 @@ import urllib.error
 import urllib.request
 import uuid
 
-__version__ = "1.0.0"
-DEFAULT_URL = "https://einvoicerules.com"
+__version__ = "1.1.0"
+DEFAULT_URL = "https://api.involayer.com"
+SITE = "https://involayer.com"  # where the rule pages are
 
 
 def validate(path: str, api_url: str, key: str | None) -> dict:
@@ -28,10 +29,10 @@ def validate(path: str, api_url: str, key: str | None) -> dict:
     body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n"
             f"Content-Type: application/octet-stream\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
     headers = {"Content-Type": f"multipart/form-data; boundary={boundary}",
-               "User-Agent": f"einvoicerules-cli/{__version__}"}
+               "User-Agent": f"involayer-action/{__version__}"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
-    req = urllib.request.Request(api_url.rstrip("/") + "/api/v1/validate", data=body, headers=headers, method="POST")
+    req = urllib.request.Request(api_url.rstrip("/") + "/v1/invoices/validate", data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read())
@@ -60,14 +61,14 @@ def _esc(s: str) -> str:  # GitHub workflow command escaping
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="einvoicerules", description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(prog="involayer", description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="+", help="files or glob patterns (XML or PDF)")
     ap.add_argument("--format", choices=["text", "json", "github"], default="text")
     ap.add_argument("--fail-on-warnings", action="store_true", help="treat warnings as failures")
-    ap.add_argument("--api-url", default=os.environ.get("EINVOICERULES_API_URL", DEFAULT_URL))
+    ap.add_argument("--api-url", default=os.environ.get("INVOLAYER_API_URL", DEFAULT_URL))
     ap.add_argument("--version", action="version", version=__version__)
     args = ap.parse_args(argv)
-    key = os.environ.get("EINVOICERULES_API_KEY") or None
+    key = os.environ.get("INVOLAYER_API_KEY") or None
 
     files = expand(args.files)
     if not files:
@@ -94,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
             rules = ", ".join(p["name"] for p in r["profiles"])
             print(f"{r['file']}: {status} ({r['error_count']} errors, {r['warning_count']} warnings) [{rules}]")
             for f in r["findings"]:
-                url = args.api_url.rstrip("/") + (f.get("rule_url") or "")
+                url = SITE + (f.get("rule_url") or "")
                 text = f"{f['rule']}: {f.get('title') or f['message']}"
                 if args.format == "github":
                     level = "error" if f["severity"] == "error" else "warning"
@@ -115,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
                     else:
                         fh.write(f"| `{r['file']}` | {'✅ valid' if r['valid'] else '❌ invalid'} | "
                                  f"{r['error_count']} | {r['warning_count']} |\n")
-                fh.write("\nChecked with [eInvoiceRules](https://einvoicerules.com).\n")
+                fh.write("\nChecked with [InvoLayer](https://involayer.com).\n")
     return 1 if failed else 0
 
 
