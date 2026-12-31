@@ -3,7 +3,7 @@
 with the InvoLayer API (involayer.com). Standard library only.
 
     python involayer.py invoice.xml invoices/*.pdf
-    INVOLAYER_API_KEY=eir_... python involayer.py --format json invoice.xml
+    INVOLAYER_API_KEY=invo_... python involayer.py --format json invoice.xml
 """
 from __future__ import annotations
 
