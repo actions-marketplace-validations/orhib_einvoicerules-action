@@ -43,7 +43,7 @@ The tool is a single Python 3 file with no dependencies.
 ```sh
 curl -O https://raw.githubusercontent.com/orhib/involayer-action/v1/involayer.py
 python3 involayer.py invoice.xml invoices/*.pdf
-INVOLAYER_API_KEY=eir_... python3 involayer.py --format json invoice.xml
+INVOLAYER_API_KEY=invo_... python3 involayer.py --format json invoice.xml
 ```
 
 The exit code is 0 when every file is valid, 1 when any file has errors, and 2 when no files matched.
